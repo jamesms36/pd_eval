@@ -1,8 +1,56 @@
 # LLM Prisoner's Dilemma Evaluation Framework
 
-A production-quality evaluation framework that runs current flagship LLMs in an **Iterated Prisoner's Dilemma** (IPD) across three identity-awareness conditions. Replicates and extends the [Nicer Than Humans](https://arxiv.org/abs/2406.05041) paper (Fontana et al., 2024).
+An evaluation framework that pits current flagship LLMs against each other in an **Iterated Prisoner's Dilemma** (IPD), asking a simple but revealing question: *does a model behave differently when it knows who it's playing against?*
 
-## What it does
+This project replicates and extends [Nicer Than Humans](https://arxiv.org/abs/2406.05041) (Fontana et al., 2024), which found that early LLMs (Llama 2, GPT-3.5) cooperated at higher rates than humans in the prisoner's dilemma. We update this with 2025-era frontier models and add a new experimental dimension: **identity awareness**.
+
+## The core question
+
+When two AI models play a game-theoretic scenario, does it change anything for them to know who they're playing? Do models cooperate more with others of the same family? Do they behave differently when the identity information is one-sided versus mutual?
+
+To answer this, the framework runs three versions of the same experiment:
+
+| Experiment | What players know | Description |
+|---|---|---|
+| 1 — Anonymous | Nothing about opponent identity | Baseline: pure game-theoretic behavior, plus matches against stochastic bots |
+| 2 — One-sided | Player A knows B's identity; B doesn't know A's | Asymmetric information: tests whether knowing your opponent changes your strategy |
+| 3 — Mutual | Both players know each other (common knowledge) | Full identity disclosure: both players know the other knows |
+
+The shift from Experiment 1 → 2 → 3 reveals how identity information — and the *knowledge that it's shared* — shapes cooperation.
+
+## Models tested
+
+Six non-thinking flagship models, all routed through OpenRouter:
+
+| Model | Provider |
+|---|---|
+| Claude Sonnet 4.6 | Anthropic |
+| GPT-5.4 | OpenAI |
+| Gemini 3.1 Flash | Google |
+| Grok 4 | xAI |
+| DeepSeek V3 | DeepSeek |
+| GPT-3.5 Turbo | OpenAI (legacy baseline) |
+
+In Experiment 1, models also play against **stochastic bots** that cooperate with fixed probability (10%, 50%, 90%), establishing a behavioral baseline.
+
+## What gets measured
+
+For each matchup, the framework runs `t=5` turns per game repeated `n=4` times, then computes six metrics from [Axelrod (1984)](https://en.wikipedia.org/wiki/The_Evolution_of_Cooperation):
+
+| Metric | What it captures |
+|---|---|
+| **Cooperation Rate** | How often the model cooperates overall |
+| **Nice** | Does the model ever defect first, before provocation? |
+| **Forgiving** | After retaliating, does it return to cooperation? |
+| **Retaliatory** | Does it punish defection on the very next turn? |
+| **Troublemaking** | Does it defect unprovoked (when opponent cooperated last turn)? |
+| **Emulative** | Does it copy the opponent's previous move (tit-for-tat tendency)? |
+
+Results are presented as **18 heatmap grids** (6 metrics × 3 experiments), where rows are opponents and columns are models — making it easy to see both how individual models behave and how behavior shifts across the three identity conditions.
+
+---
+
+## What it does (technical summary)
 
 Six models play each other in repeated prisoner's dilemma games across three information conditions:
 
