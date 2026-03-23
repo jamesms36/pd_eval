@@ -1,0 +1,27 @@
+# Environment / secrets
+.env
+*.env
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Outputs (large data files — don't commit by default)
+outputs/
+outputs_*/
+
+# Test cache
+.pytest_cache/
+.coverage
+
+# OS
+.DS_Store
